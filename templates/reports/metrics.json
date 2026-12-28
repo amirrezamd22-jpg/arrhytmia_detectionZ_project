@@ -1,0 +1,63 @@
+{
+  "model": "Random Forest",
+  "dataset": "MIT-BIH Arrhythmia Database",
+  "features": 187,
+  "train_samples": 96550,
+  "test_samples": 29009,
+  "accuracy": 0.8492192078320521,
+  "macro_f1": 0.764502411372538,
+  "classification_report": {
+    "Normal": {
+      "precision": 0.9588922346929465,
+      "recall": 0.8581870151082074,
+      "f1-score": 0.9057490087915877,
+      "support": 24490.0
+    },
+    "Abnormal": {
+      "precision": 0.5102242278945142,
+      "recall": 0.8006196061075459,
+      "f1-score": 0.6232558139534884,
+      "support": 4519.0
+    },
+    "accuracy": 0.8492192078320521,
+    "macro avg": {
+      "precision": 0.7345582312937303,
+      "recall": 0.8294033106078766,
+      "f1-score": 0.764502411372538,
+      "support": 29009.0
+    },
+    "weighted avg": {
+      "precision": 0.8889990731664507,
+      "recall": 0.8492192078320521,
+      "f1-score": 0.8617424333331656,
+      "support": 29009.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      21017,
+      3473
+    ],
+    [
+      901,
+      3618
+    ]
+  ],
+  "test_records": [
+    "100",
+    "104",
+    "105",
+    "109",
+    "111",
+    "113",
+    "119",
+    "124",
+    "210",
+    "213",
+    "233",
+    "x_109",
+    "x_114",
+    "x_116",
+    "x_220"
+  ]
+}
