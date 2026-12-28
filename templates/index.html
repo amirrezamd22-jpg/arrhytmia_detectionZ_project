@@ -1,0 +1,478 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قلب‌یار | تشخیص آموزشی آریتمی قلبی</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Tahoma, Arial, sans-serif;
+            background: #f3f6fb;
+            color: #243047;
+            line-height: 1.8;
+        }
+
+        header {
+            background: linear-gradient(120deg, #123b67, #167d91);
+            color: white;
+            padding: 25px 7%;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            color: #dceef4;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .status {
+            background: white;
+            padding: 14px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #e3eaf2;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 20px rgba(30, 60, 90, 0.06);
+        }
+
+        h2 {
+            color: #174b70;
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .description {
+            color: #65748b;
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 180px;
+            padding: 15px;
+            border: 1px solid #ccd7e4;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 14px;
+            direction: ltr;
+            text-align: left;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: 2px solid #6bb9ca;
+            border-color: #16869a;
+        }
+
+        input[type="file"] {
+            display: block;
+            margin: 15px 0;
+            max-width: 100%;
+        }
+
+        button {
+            border: none;
+            padding: 12px 24px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 15px;
+            margin: 5px;
+        }
+
+        .primary {
+            background: #087f8c;
+            color: white;
+        }
+
+        .primary:hover {
+            background: #066a76;
+        }
+
+        .secondary {
+            background: #e8eef5;
+            color: #30445e;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result {
+            display: none;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            background: #f2f7fb;
+            border: 1px solid #dce7f0;
+        }
+
+        .result h3 {
+            margin-top: 0;
+            color: #174b70;
+        }
+
+        .probability {
+            margin: 15px 0;
+        }
+
+        .bar {
+            height: 12px;
+            background: #e1e8ef;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0;
+            background: #168b9a;
+            border-radius: 20px;
+            transition: width 0.4s;
+        }
+
+        .error {
+            color: #b42318;
+            background: #fff0ef;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+            margin-top: 15px;
+        }
+
+        .note {
+            background: #fff8e8;
+            color: #74551b;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+
+        .metrics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .metric {
+            flex: 1;
+            min-width: 160px;
+            background: #f3f7fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .metric strong {
+            display: block;
+            font-size: 22px;
+            color: #087f8c;
+        }
+
+        footer {
+            text-align: center;
+            color: #78869a;
+            padding: 25px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 20px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>♥ قلب‌یار | پلتفرم تشخیص آریتمی قلبی</h1>
+    <p>سامانه آموزشی تحلیل سیگنال ECG با یادگیری ماشین</p>
+</header>
+
+<main class="container">
+
+    <div class="status">
+        وضعیت مدل:
+        {% if trained %}
+            <strong style="color:#16834a;">مدل آموزش‌دیده و آماده استفاده است.</strong>
+        {% else %}
+            <strong style="color:#c0392b;">مدل هنوز آموزش داده نشده است.</strong>
+        {% endif %}
+    </div>
+
+    <section class="card">
+        <h2>تشخیص آریتمی قلبی</h2>
+
+        <p class="description">
+            برای انجام پیش‌بینی، یک نمونه ضربان ECG شامل دقیقاً
+            ۱۸۷ مقدار عددی وارد کنید یا فایل CSV آن را انتخاب کنید.
+        </p>
+
+        <label for="ecgValues"><strong>مقادیر سیگنال ECG:</strong></label>
+
+        <textarea
+            id="ecgValues"
+            placeholder="مثال:
+0.12, 0.15, 0.18, ...
+مقادیر را با کاما یا خط جدید جدا کنید."
+        ></textarea>
+
+        <label for="csvFile"><strong>یا انتخاب فایل CSV:</strong></label>
+        <input type="file" id="csvFile" accept=".csv,.txt">
+
+        <p class="description">
+            فایل باید شامل یک ضربان با ۱۸۷ مقدار عددی باشد.
+            فایل چندضربانی یا داده‌های دارای ستون‌های اضافی مناسب نیست.
+        </p>
+
+        <button class="primary" id="predictBtn" onclick="predictECG()"
+            {% if not trained %}disabled{% endif %}>
+            تحلیل و تشخیص
+        </button>
+
+        <button class="secondary" onclick="clearForm()">
+            پاک کردن اطلاعات
+        </button>
+
+        <div id="errorBox" class="error"></div>
+
+        <div id="resultBox" class="result">
+            <h3>نتیجه تحلیل مدل</h3>
+
+            <p>
+                نتیجه:
+                <strong id="resultLabel"></strong>
+            </p>
+
+            <p>
+                بیشترین احتمال خروجی مدل:
+                <strong id="confidence"></strong>
+            </p>
+
+            <div class="probability">
+                <div>ضربان طبیعی (Normal): <strong id="normalValue">0%</strong></div>
+                <div class="bar">
+                    <div class="bar-fill" id="normalBar"></div>
+                </div>
+            </div>
+
+            <div class="probability">
+                <div>ضربان غیرطبیعی (Abnormal): <strong id="abnormalValue">0%</strong></div>
+                <div class="bar">
+                    <div class="bar-fill" id="abnormalBar"></div>
+                </div>
+            </div>
+
+            <p class="description" id="resultNote"></p>
+        </div>
+
+        <div class="note">
+            توجه: این سامانه یک پروژه آموزشی دانشگاهی است.
+            نتیجه آن تشخیص پزشکی قطعی نیست و نباید برای تصمیم‌گیری درمانی
+            یا ارزیابی سلامت افراد استفاده شود.
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>اطلاعات مدل یادگیری ماشین</h2>
+
+        <p class="description">
+            الگوریتم استفاده‌شده: Random Forest
+        </p>
+
+        <div class="metrics">
+            <div class="metric">
+                <span>تعداد نمونه‌های آموزش</span>
+                <strong>96,550</strong>
+            </div>
+
+            <div class="metric">
+                <span>تعداد نمونه‌های آزمون</span>
+                <strong>29,009</strong>
+            </div>
+
+            <div class="metric">
+                <span>Accuracy</span>
+                <strong>84.92%</strong>
+            </div>
+
+            <div class="metric">
+                <span>Macro F1</span>
+                <strong>76.45%</strong>
+            </div>
+        </div>
+
+        <p class="description">
+            این معیارها مربوط به ارزیابی انجام‌شده روی مجموعه آزمون پروژه هستند.
+            مدل دو کلاس طبیعی و غیرطبیعی را پیش‌بینی می‌کند.
+        </p>
+    </section>
+
+</main>
+
+<footer>
+    قلب‌یار | پروژه آموزشی تشخیص آریتمی قلبی
+    <br>
+    طراحی‌شده با Python، Flask و Scikit-learn
+</footer>
+
+<script>
+    const csvInput = document.getElementById("csvFile");
+    const valuesInput = document.getElementById("ecgValues");
+
+    csvInput.addEventListener("change", async function () {
+        const file = this.files[0];
+
+        if (!file) return;
+
+        try {
+            valuesInput.value = await file.text();
+        } catch (error) {
+            showError("خواندن فایل با مشکل مواجه شد.");
+        }
+    });
+
+    function parseValues(text) {
+        const cleaned = text.trim();
+
+        if (!cleaned) {
+            throw new Error("لطفاً مقادیر ECG را وارد کنید.");
+        }
+
+        const parts = cleaned.split(/[\s,;]+/).filter(Boolean);
+        const values = parts.map(Number);
+
+        if (values.length !== 187) {
+            throw new Error(
+                "تعداد مقادیر باید دقیقاً ۱۸۷ باشد. تعداد فعلی: " +
+                values.length
+            );
+        }
+
+        if (values.some(value => !Number.isFinite(value))) {
+            throw new Error("همه مقادیر باید عددی و معتبر باشند.");
+        }
+
+        return values;
+    }
+
+    async function predictECG() {
+        const button = document.getElementById("predictBtn");
+
+        hideError();
+        document.getElementById("resultBox").style.display = "none";
+
+        try {
+            const values = parseValues(valuesInput.value);
+
+            button.disabled = true;
+            button.textContent = "در حال تحلیل...";
+
+            const response = await fetch("/predict", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ values: values })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "خطا در اجرای مدل");
+            }
+
+            showResult(data);
+
+        } catch (error) {
+            showError(error.message);
+        } finally {
+            button.disabled = false;
+            button.textContent = "تحلیل و تشخیص";
+        }
+    }
+
+    function showResult(data) {
+        document.getElementById("resultLabel").textContent = data.label;
+        document.getElementById("confidence").textContent =
+            data.confidence + "%";
+
+        let normal = 0;
+        let abnormal = 0;
+
+        data.probabilities.forEach(item => {
+            if (item.label.includes("طبیعی") &&
+                !item.label.includes("غیرطبیعی")) {
+                normal = item.value;
+            } else {
+                abnormal = item.value;
+            }
+        });
+
+        document.getElementById("normalValue").textContent =
+            normal + "%";
+
+        document.getElementById("abnormalValue").textContent =
+            abnormal + "%";
+
+        document.getElementById("normalBar").style.width =
+            normal + "%";
+
+        document.getElementById("abnormalBar").style.width =
+            abnormal + "%";
+
+        document.getElementById("resultNote").textContent =
+            data.note || "خروجی صرفاً آموزشی است.";
+
+        document.getElementById("resultBox").style.display = "block";
+    }
+
+    function showError(message) {
+        const box = document.getElementById("errorBox");
+        box.textContent = message;
+        box.style.display = "block";
+    }
+
+    function hideError() {
+        document.getElementById("errorBox").style.display = "none";
+    }
+
+    function clearForm() {
+        valuesInput.value = "";
+        csvInput.value = "";
+        hideError();
+        document.getElementById("resultBox").style.display = "none";
+    }
+</script>
+
+</body>
+</html>
